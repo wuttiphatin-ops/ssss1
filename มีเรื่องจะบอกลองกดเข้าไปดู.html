@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            background-color: #ffe6e9;
+            font-family: 'Prompt', sans-serif;
+            overflow: hidden;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            min-height: 400px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        h1 { color: #ff6b81; font-size: 26px; margin: 10px 0; }
+        p { color: #666; font-size: 18px; margin-bottom: 20px; }
+        
+        .icon { font-size: 60px; margin-bottom: 15px; display: block; }
+
+        input {
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            width: 80%;
+            font-family: 'Prompt', sans-serif;
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+            outline: none;
+            letter-spacing: 2px;
+        }
+        input:focus { border-color: #ff6b81; }
+
+        .btn {
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            outline: none;
+            white-space: nowrap;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        .btn-yes {
+            background: #ff4757;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            z-index: 10;
+        }
+        .btn-yes:hover { transform: scale(1.05); }
+
+        .btn-run {
+            background: #dfe6e9;
+            color: #636e72;
+            position: absolute; 
+            bottom: 30px;
+            right: 30px;
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+
+        /* กล่อง OTP */
+        .waiting-box {
+            background: #fff8e1;
+            border: 2px dashed #ffc107;
+            padding: 20px;
+            border-radius: 15px;
+            color: #ff9800;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+        }
+
+        .final-msg {
+            color: #e84393;
+            font-size: 22px;
+            font-weight: bold;
+            border: 2px dashed #e84393;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            background: #fff0f6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="mainCard">
+        
+        <div id="step0">
+            <div class="icon">👋</div>
+            <h1>ใครเอ่ย?</h1>
+            <p>พิมพ์ชื่อเล่นบอกเค้าก่อนนะ</p>
+            <input type="text" id="visitorName" placeholder="ชื่อเธอ...">
+            <br>
+            <button class="btn btn-yes" onclick="generateAndSendOTP()">ขอรับรหัสผ่าน</button>
+        </div>
+
+        <div id="stepLocked" class="hidden">
+            <div class="icon">🔒</div>
+            <h1>รอการอนุมัติ...</h1>
+            <div class="waiting-box">
+                "ส่งรหัสไปที่เครื่องเค้าแล้ว!<br>ถามรหัสผ่านดูสิ"
+            </div>
+            <p>กรอกรหัส 4 หลัก:</p>
+            <input type="text" id="passcodeInput" placeholder="0000" maxlength="4" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+            <br>
+            <button class="btn btn-yes" onclick="checkPasscode()">ปลดล็อก</button>
+        </div>
+
+        <div id="step1" class="hidden">
+            <div class="icon">💌</div>
+            <h1>เค้ามีอะไรจะบอก...</h1>
+            <p>พร้อมแล้วกดปุ่มเลย</p>
+            <button class="btn btn-yes" onclick="goToStep2()">เปิดอ่าน</button>
+        </div>
+
+        <div id="step2" class="hidden">
+            <div class="icon">🥺</div>
+            <h1>เป็นแฟนกันนะ?</h1>
+            <p>สัญญาว่าจะดูแลอย่างดีเลย</p>
+            
+            <button class="btn btn-yes" onclick="finishLove()">ตกลง</button>
+            <button id="btnRun" class="btn btn-run" onmouseover="moveButton()" ontouchstart="moveButton()">ไม่เอาอ่ะ</button>
+        </div>
+
+        <div id="step3" class="hidden">
+            <div class="icon">💖🎉</div>
+            <h1>เย้! ขอบคุณนะ</h1>
+            <div class="final-msg">"จะดูแลแกอย่างดีเลยยย!"</div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // ⚠️ ใส่ Webhook ตรงนี้สำคัญมาก!!!
+        const discordWebhookURL = 'https://discordapp.com/api/webhooks/1448645603503509585/Xfvsd4Y3QSoR6tlQr8daViKFR5E7-KlY38XAwDelFZ_mSCP4iQ_xSiePZMufkmNFASM0'; 
+        // ============================================
+
+        let visitorName = "";
+        let currentOTP = ""; // ตัวแปรเก็บรหัสลับของรอบนี้
+
+        // ฟังก์ชันสุ่มเลข 4 หลัก และส่งเข้า Discord
+        function generateAndSendOTP() {
+            const inputName = document.getElementById('visitorName').value;
+            if (inputName.trim() === "") { alert("พิมพ์ชื่อก่อนสิครับ"); return; }
+            
+            visitorName = inputName;
+            
+            // สุ่มเลข 1000 ถึง 9999
+            currentOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            
+            // ส่งไป Discord
+            sendToDiscord(visitorName, "WAITING_OTP", currentOTP);
+
+            // เปลี่ยนหน้า
+            document.getElementById('step0').classList.add('hidden');
+            document.getElementById('stepLocked').classList.remove('hidden');
+        }
+
+        // เช็ครหัสที่กรอก เทียบกับรหัสที่สุ่มได้
+        function checkPasscode() {
+            const inputCode = document.getElementById('passcodeInput').value;
+
+            if (inputCode === currentOTP) {
+                // ถ้ารหัสถูก
+                sendToDiscord(visitorName, "UNLOCKED", "Success");
+                document.getElementById('stepLocked').classList.add('hidden');
+                document.getElementById('step1').classList.remove('hidden');
+            } else {
+                // ถ้ารหัสผิด
+                alert("รหัสผิด! ลองถามเค้าใหม่นะ 😝");
+                // เขย่ากล่องใส่รหัส (Optional Effect)
+                const input = document.getElementById('passcodeInput');
+                input.style.borderColor = 'red';
+                setTimeout(() => input.style.borderColor = '#ddd', 500);
+            }
+        }
+
+        // ฟังก์ชันจัดการ Discord Webhook
+        function sendToDiscord(name, type, extraData) {
+            if (discordWebhookURL === 'ใส่ลิงก์_WEBHOOK_ตรงนี้' || discordWebhookURL === '') return;
+            
+            let embedColor = 16776960; // เหลือง
+            let title = "แจ้งเตือนสถานะ";
+            let description = "";
+
+            if (type === "WAITING_OTP") {
+                // แจ้งรหัสลับ
+                title = "🔐 มีคนขอรหัสเข้า!";
+                description = `ผู้ขอ: **${name}**\n\n🔑 รหัสผ่านรอบนี้คือ: **${extraData}**\n\n(เอารหัสนี้ไปบอกเขาถึงจะเข้าได้)`;
+                embedColor = 16753920; // ส้ม
+            } else if (type === "UNLOCKED") {
+                title = "✅ ปลดล็อกสำเร็จ";
+                description = `ผู้ใช้งาน: **${name}**\nสถานะ: เข้าสู่หน้าเนื้อหาแล้ว`;
+                embedColor = 5763719; // เขียว
+            } else if (type === "ACCEPTED") {
+                title = "🎉 ภารกิจสำเร็จ!";
+                description = `ผู้ใช้งาน: **${name}**\nสถานะ: **เป็นแฟนกันแล้ว!** ❤️`;
+                embedColor = 15418782; // ชมพู
+            }
+
+            const message = {
+                embeds: [{
+                    title: title,
+                    description: description,
+                    color: embedColor,
+                    timestamp: new Date()
+                }]
+            };
+
+            fetch(discordWebhookURL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(message),
+            }).catch(err => console.error('Discord Error:', err));
+        }
+
+        // --- ฟังก์ชันเดิม (ปุ่มวิ่งหนี/พลุ) ---
+
+        function goToStep2() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        function finishLove() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            sendToDiscord(visitorName, "ACCEPTED", "");
+            fireworks();
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('btnRun');
+            const card = document.getElementById('mainCard');
+            const cardRect = card.getBoundingClientRect();
+            const btnRect = btn.getBoundingClientRect();
+
+            const maxX = cardRect.width - btnRect.width - 40; 
+            const maxY = cardRect.height - btnRect.height - 40;
+
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            btn.style.left = (randomX + 20) + 'px';
+            btn.style.top = (randomY + 20) + 'px';
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
+        }
+
+        function fireworks() {
+            const colors = ['#ff7675', '#e84393', '#fdcb6e', '#00b894'];
+            for(let i=0; i<60; i++) {
+                const el = document.createElement('div');
+                el.style.position = 'fixed';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.top = '-10%';
+                el.style.width = Math.random() * 10 + 'px';
+                el.style.height = Math.random() * 10 + 'px';
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.borderRadius = '50%';
+                el.style.transition = 'top 2s ease, transform 2s ease';
+                document.body.appendChild(el);
+                setTimeout(() => {
+                    el.style.top = '110vh';
+                    el.style.transform = `rotate(${Math.random() * 360}deg)`;
+                }, 50);
+            }
+        }
+    </script>
+</body>
+</html>
